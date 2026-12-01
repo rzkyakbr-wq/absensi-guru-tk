@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Api\WaBotController;
 
 class AuthController extends Controller
 {
@@ -39,7 +40,10 @@ class AuthController extends Controller
             'email'    => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:6',
             'nip_nik'  => 'nullable|string|max:50',
+            'no_hp'    => 'nullable|string|max:30',
         ]);
+
+        $normalizedPhone = WaBotController::normalizePhone($request->no_hp);
 
         $user = User::create([
             'name'     => $request->name,
@@ -47,6 +51,7 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
             'role'     => 'guru',
             'nip_nik'  => $request->nip_nik,
+            'no_hp'    => $normalizedPhone !== '' ? $normalizedPhone : null,
         ]);
 
         Auth::login($user);
@@ -197,6 +202,22 @@ class AuthController extends Controller
             Log::error("Error Upload Foto Profil: " . $e->getMessage());
             return response()->json(['status' => 'error', 'message' => 'Gagal mengunggah foto: ' . $e->getMessage()], 500);
         }
+    }
+
+    // 7b. Simpan / Perbarui Nomor WhatsApp Guru (untuk Bot WA)
+    public function updatePhone(Request $request)
+    {
+        $request->validate([
+            'no_hp' => 'nullable|string|max:30',
+        ]);
+
+        /** @var User $user */
+        $user = Auth::user();
+        $normalized = WaBotController::normalizePhone($request->no_hp);
+        $user->no_hp = $normalized !== '' ? $normalized : null;
+        $user->save();
+
+        return back()->with('success', 'Nomor WhatsApp berhasil diperbarui!');
     }
 
     // 7. Tampilkan Halaman Lupa Password

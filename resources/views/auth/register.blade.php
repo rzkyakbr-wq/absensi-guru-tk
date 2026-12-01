@@ -53,6 +53,13 @@
                        class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-teal-600 text-slate-800">
             </div>
 
+            <!-- Input Nomor WhatsApp -->
+            <div>
+                <label for="no_hp" class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp (untuk Absen Bot WA)</label>
+                <input type="text" id="no_hp" name="no_hp" value="{{ old('no_hp') }}" placeholder="Contoh: 081234567890" 
+                       class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-teal-600 text-slate-800">
+            </div>
+
             <!-- Input Email -->
             <div>
                 <label for="email" class="block text-xs font-bold text-slate-700 mb-1">Alamat Email</label>

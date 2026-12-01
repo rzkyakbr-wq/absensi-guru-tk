@@ -65,5 +65,5 @@ RUN echo 'server {\n\
 
 EXPOSE 80
 
-# Jalankan storage link, PHP-FPM di background dan Nginx di foreground
-CMD php artisan storage:link && php-fpm -D && nginx -g "daemon off;"
+# Jalankan migrasi, storage link, PHP-FPM di background dan Nginx di foreground
+CMD php artisan migrate --force && php artisan storage:link && php-fpm -D && nginx -g "daemon off;"

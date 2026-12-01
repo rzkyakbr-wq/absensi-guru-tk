@@ -37,6 +37,7 @@ Route::middleware(['auth'])->prefix('guru')->group(function () {
     Route::get('/dashboard', [AuthController::class, 'guruDashboard'])->name('guru.dashboard');
     Route::post('/scan', [AttendanceController::class, 'processScan'])->name('guru.scan');
     Route::post('/update-photo', [AuthController::class, 'updateProfilePhoto'])->name('guru.updatePhoto');
+    Route::post('/update-phone', [AuthController::class, 'updatePhone'])->name('guru.updatePhone');
 });
 
 // Route Khusus Admin (Harus Login)
@@ -44,6 +45,7 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::post('/update-status/{userId}', [AdminController::class, 'updateStatus'])->name('admin.updateStatus');
     Route::post('/reset-password/{userId}', [AdminController::class, 'resetGuruPassword'])->name('admin.resetGuruPassword');
+    Route::post('/update-phone/{userId}', [AdminController::class, 'updateGuruPhone'])->name('admin.updateGuruPhone');
     Route::get('/export-excel', [AdminController::class, 'exportExcel'])->name('admin.exportExcel');
     Route::delete('/delete-attendance/{attendanceId}', [AdminController::class, 'deleteAttendance'])->name('admin.deleteAttendance');
 });

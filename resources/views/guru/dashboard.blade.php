@@ -174,6 +174,13 @@
         <!-- ================= TAB 3: PROFIL ================= -->
         <div id="tab-profil" class="tab-content hidden p-5">
             <h2 class="text-lg font-bold text-slate-800 mb-4">Profil Saya</h2>
+
+            @if(session('success'))
+                <div class="mb-4 bg-emerald-50 border border-emerald-100 text-emerald-800 text-xs rounded-2xl p-3.5 flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                    <span class="font-bold">{{ session('success') }}</span>
+                </div>
+            @endif
             
             <div class="bg-white rounded-3xl border border-slate-100 p-6 text-center shadow-sm mb-4">
                 <div class="relative w-24 h-24 mx-auto mb-3">
@@ -215,12 +222,30 @@
                     <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-full capitalize">{{ Auth::user()->role ?? 'Guru' }}</span>
                 </div>
 
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between border-b border-slate-50 pb-3">
                     <div class="flex items-center gap-3 text-slate-600 text-xs">
                         <i class="fa-solid fa-school text-teal-600"></i>
                         <span>Unit Kerja</span>
                     </div>
                     <span class="text-xs font-bold text-slate-800">TK Aisyiyah 06</span>
+                </div>
+
+                <!-- Nomor WhatsApp untuk Absen Bot WA -->
+                <div>
+                    <div class="flex items-center gap-3 text-slate-600 text-xs mb-2">
+                        <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+                        <span>Nomor WhatsApp (Bot Absensi)</span>
+                    </div>
+                    <form action="{{ route('guru.updatePhone') }}" method="POST" class="flex items-center gap-2">
+                        @csrf
+                        <input type="text" name="no_hp" value="{{ Auth::user()->no_hp }}"
+                               placeholder="Contoh: 081234567890"
+                               class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-600">
+                        <button type="submit" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs transition shadow-sm">
+                            Simpan
+                        </button>
+                    </form>
+                    <p class="text-[10px] text-slate-400 mt-1.5">Isi nomor WA Anda agar bisa absen lewat chat bot (*MASUK*, *PULANG*, *IZIN#Alasan*, *SAKIT#Alasan*).</p>
                 </div>
             </div>
 

@@ -95,6 +95,7 @@
                             <th class="p-3">Nama Guru</th>
                             <th class="p-3">Email</th>
                             <th class="p-3">NIP / NIK</th>
+                            <th class="p-3 text-center">No. WhatsApp (Bot WA)</th>
                             <th class="p-3 text-center">Reset Password Baru</th>
                         </tr>
                     </thead>
@@ -104,6 +105,18 @@
                                 <td class="p-3 font-bold text-slate-800">{{ $guru->name }}</td>
                                 <td class="p-3 text-slate-600">{{ $guru->email }}</td>
                                 <td class="p-3 text-slate-500">{{ $guru->nip_nik ?? '-' }}</td>
+                                <td class="p-3">
+                                    <form action="{{ route('admin.updateGuruPhone', $guru->id) }}" method="POST"
+                                          class="flex items-center justify-center gap-1.5">
+                                        @csrf
+                                        <input type="text" name="no_hp" value="{{ $guru->no_hp }}"
+                                               placeholder="08xxx / 628xxx"
+                                               class="px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 bg-white w-36 focus:outline-none focus:border-teal-600">
+                                        <button type="submit" class="px-2.5 py-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg text-xs transition shadow-sm">
+                                            Simpan
+                                        </button>
+                                    </form>
+                                </td>
                                 <td class="p-3">
                                     <form action="{{ route('admin.resetGuruPassword', $guru->id) }}" method="POST" 
                                           onsubmit="return confirm('Yakin ingin mereset password akun guru {{ $guru->name }}?')"
@@ -120,7 +133,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="p-4 text-center text-slate-400">Belum ada akun guru terdaftar.</td>
+                                <td colspan="5" class="p-4 text-center text-slate-400">Belum ada akun guru terdaftar.</td>
                             </tr>
                         @endforelse
                     </tbody>

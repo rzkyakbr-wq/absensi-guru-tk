@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\AttendanceExport;
 use Illuminate\Support\Facades\Hash;
+use App\Http\Controllers\Api\WaBotController;
 
 class AdminController extends Controller
 {
@@ -101,5 +102,20 @@ class AdminController extends Controller
         $guru->save();
 
         return back()->with('success', 'Password akun guru ' . $guru->name . ' (' . $guru->email . ') berhasil direset menjadi: ' . $request->new_password);
+    }
+
+    // Update Nomor WhatsApp Guru oleh Admin (untuk Bot WA)
+    public function updateGuruPhone(Request $request, $userId)
+    {
+        $request->validate([
+            'no_hp' => 'nullable|string|max:30',
+        ]);
+
+        $guru = User::where('id', $userId)->where('role', 'guru')->firstOrFail();
+        $normalized = WaBotController::normalizePhone($request->no_hp);
+        $guru->no_hp = $normalized !== '' ? $normalized : null;
+        $guru->save();
+
+        return back()->with('success', 'Nomor WhatsApp guru ' . $guru->name . ' berhasil diperbarui menjadi: ' . ($guru->no_hp ?? '-'));
     }
 }
