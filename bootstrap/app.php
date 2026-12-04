@@ -12,8 +12,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Percayai proxy Railway agar form action otomatis HTTPS
+        // Percayai proxy Railway/Vercel agar form action otomatis HTTPS
         $middleware->trustProxies(at: '*');
+
+        // Izinkan webhook WhatsApp masuk tanpa CSRF token
+        $middleware->validateCsrfTokens(except: [
+            'wa-webhook',
+            'api/wa-webhook',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

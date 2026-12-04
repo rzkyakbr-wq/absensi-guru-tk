@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Api\WaBotController;
 
 // Route untuk menyajikan file Storage Public (Foto Profil, dll)
 Route::get('/storage/{path}', function ($path) {
@@ -13,6 +14,14 @@ Route::get('/storage/{path}', function ($path) {
     }
     return Storage::disk('public')->response($path);
 })->where('path', '.*')->name('storage.file');
+
+// Webhook Chatbot WhatsApp (alternatif selain /api/wa-webhook agar aman di Vercel)
+Route::match(['get', 'post'], '/wa-webhook', function (\Illuminate\Http\Request $request, WaBotController $bot) {
+    if ($request->isMethod('get')) {
+        return response()->json(['status' => 'ok', 'message' => 'WA Webhook aktif']);
+    }
+    return $bot->handleWebhook($request);
+})->name('wa.webhook');
 
 // Redirect Halaman Utama ke Login
 Route::get('/', function () {
