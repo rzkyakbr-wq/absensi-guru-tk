@@ -34,9 +34,9 @@ class WaBotController extends Controller
 
         if (!$guru) {
             $reply = "Maaf, nomor WhatsApp Anda ({$sender}) belum terdaftar di sistem Absensi TK Aisyiyah 06.\n\nSilakan login ke web absensi dan isi Nomor WhatsApp di menu *Profil* atau hubungi Admin.";
-            $this->kirimWA($sender, $reply);
+            $fonnteResult = $this->kirimWA($sender, $reply);
 
-            return response()->json(['status' => 'success', 'reply' => $reply]);
+            return response()->json(['status' => 'success', 'reply' => $reply, 'fonnte' => $fonnteResult]);
         }
 
         $now       = Carbon::now('Asia/Jakarta');
@@ -88,9 +88,9 @@ class WaBotController extends Controller
                     . "Hati-hati di jalan!";
             }
         }
-        // 3. Pengajuan Izin (IZIN#Alasan)
-        elseif (str_starts_with($message, 'izin#') || str_starts_with($message, 'izin ')) {
-            $alasan = trim(str_contains($rawMessage, '#') ? (explode('#', $rawMessage, 2)[1] ?? '') : substr($rawMessage, 5));
+        // 3. Pengajuan Izin (IZIN#Alasan / IZIN Alasan / IZIN)
+        elseif ($message === 'izin' || str_starts_with($message, 'izin#') || str_starts_with($message, 'izin ')) {
+            $alasan = trim(str_contains($rawMessage, '#') ? (explode('#', $rawMessage, 2)[1] ?? '') : substr($rawMessage, 4));
             $alasan = $alasan !== '' ? $alasan : 'Izin tidak hadir';
 
             Attendance::updateOrCreate(
@@ -105,9 +105,9 @@ class WaBotController extends Controller
                 . "Keterangan: {$alasan}\n\n"
                 . "Data sudah masuk ke rekap Admin.";
         }
-        // 4. Pengajuan Sakit (SAKIT#Alasan)
-        elseif (str_starts_with($message, 'sakit#') || str_starts_with($message, 'sakit ')) {
-            $alasan = trim(str_contains($rawMessage, '#') ? (explode('#', $rawMessage, 2)[1] ?? '') : substr($rawMessage, 6));
+        // 4. Pengajuan Sakit (SAKIT#Alasan / SAKIT Alasan / SAKIT)
+        elseif ($message === 'sakit' || str_starts_with($message, 'sakit#') || str_starts_with($message, 'sakit ')) {
+            $alasan = trim(str_contains($rawMessage, '#') ? (explode('#', $rawMessage, 2)[1] ?? '') : substr($rawMessage, 5));
             $alasan = $alasan !== '' ? $alasan : 'Sakit';
 
             Attendance::updateOrCreate(
@@ -149,11 +149,12 @@ class WaBotController extends Controller
                 . "• *STATUS* : Cek absensi hari ini";
         }
 
-        $this->kirimWA($sender, $reply);
+        $fonnteResult = $this->kirimWA($sender, $reply);
 
         return response()->json([
             'status' => 'success',
             'reply'  => $reply,
+            'fonnte' => $fonnteResult,
         ]);
     }
 
@@ -181,23 +182,35 @@ class WaBotController extends Controller
         return $digits;
     }
 
-    private function kirimWA(string $target, string $pesan): void
+    private function kirimWA(string $target, string $pesan): array
     {
         $token = env('FONNTE_TOKEN');
         if (empty($token)) {
             Log::info("WA Bot [SIMULASI ke {$target}]: {$pesan}");
-            return;
+            return ['sent' => false, 'reason' => 'FONNTE_TOKEN belum diisi'];
         }
 
         try {
-            Http::withHeaders([
+            $response = Http::withHeaders([
                 'Authorization' => $token,
-            ])->timeout(10)->post('https://api.fonnte.com/send', [
-                'target'  => $target,
-                'message' => $pesan,
+            ])->asForm()->timeout(10)->post('https://api.fonnte.com/send', [
+                'target'      => $target,
+                'message'     => $pesan,
+                'countryCode' => '62',
             ]);
+
+            $body = $response->json();
+            if (!$response->successful() || empty($body['status'])) {
+                Log::warning("Fonnte response untuk {$target}: " . $response->body());
+            }
+
+            return [
+                'sent'   => (bool) ($body['status'] ?? $response->successful()),
+                'detail' => $body ?? $response->body(),
+            ];
         } catch (\Throwable $e) {
             Log::error("Gagal kirim WA ke {$target}: " . $e->getMessage());
+            return ['sent' => false, 'reason' => $e->getMessage()];
         }
     }
 }
